@@ -8,12 +8,17 @@
   "scripts": {
     "build:wasm": "node build-wasm.js",
     "build": "node build-wasm.js && node esbuild.js",
+    "typecheck": "tsc --noEmit",
     "test": "node --test test/*.test.ts"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
     "esbuild": "^0.28.0",
-    "obsidian": "latest",
+    "obsidian": "^1.14.4",
     "typescript": "^5.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/iyulab/obsidian-declart"
   }
 }

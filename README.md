@@ -26,9 +26,10 @@ error message inside the block; the rest of the note is unaffected.
 2. Copy the three files to `<your vault>/.obsidian/plugins/declart/`.
 3. In Obsidian, open **Settings → Community plugins** and enable **Declart**.
 
-The WebAssembly renderer is inlined into `main.js`, so no other files are needed. The plugin is
-verified on desktop; it does not use desktop-only APIs and is not marked desktop-only, but it has
-not been tested on mobile yet.
+The WebAssembly renderer is inlined into `main.js`, so no other files are needed.
+
+The plugin is currently marked desktop-only: it does not use desktop-only APIs, but it has not been
+tested on mobile yet.
 
 ## Settings
 
@@ -38,15 +39,24 @@ not been tested on mobile yet.
 
 ## Build
 
-Requires Node.js 22.18 or later, [`wasm-pack`](https://rustwasm.github.io/wasm-pack/) and a Rust toolchain.
+Requires Node.js 22.18 or later, a Rust toolchain with the `wasm32-unknown-unknown` target, and
+[`wasm-pack`](https://rustwasm.github.io/wasm-pack/).
+
+The renderer is the `declart-wasm` crate of [declart](https://github.com/iyulab/declart). Check it out
+and point `DECLART_CRATE` at its `crates/declart-wasm` directory:
 
 ```bash
-npm install
+git clone https://github.com/iyulab/declart ../declart
+export DECLART_CRATE=../declart/crates/declart-wasm
+
+npm ci
 npm run build   # wasm-pack build, then bundle main.js
+npm run typecheck
 npm test
 ```
 
-`npm run build:wasm` rebuilds only the WebAssembly module (into `src/wasm/`).
+`npm run build:wasm` rebuilds only the WebAssembly module (into `src/wasm/`). Releases are built
+by CI from a pinned declart commit (see `.github/workflows/ci.yml`).
 
 ## Privacy
 
