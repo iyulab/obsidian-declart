@@ -1,10 +1,11 @@
 import { MarkdownRenderChild, Notice, Plugin } from 'obsidian';
-import wasmBase64 from './wasm-base64.ts';
+import wasmBase64 from './wasm/declart_wasm_bg.wasm';
 import { createEngine, type Engine } from './engine.ts';
 import { type BlockResult, renderBlock, resolveTheme, sanitizeWidth } from './render.ts';
-import { DEFAULT_SETTINGS, DeclartSettingTab, type DeclartSettings } from './settings.ts';
+import { DeclartSettingTab } from './settings.ts';
+import { DEFAULT_SETTINGS, type DeclartSettings, normalizeSettings } from './settings-data.ts';
 
-function decodeBase64(b64: string): Uint8Array {
+function decodeBase64(b64: string): Uint8Array<ArrayBuffer> {
   const bin = atob(b64);
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
@@ -70,7 +71,13 @@ export default class DeclartPlugin extends Plugin {
   readonly blocks = new Set<DeclartBlock>();
 
   async onload(): Promise<void> {
-    this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
+    let saved: unknown;
+    try {
+      saved = await this.loadData();
+    } catch (err) {
+      console.error('Declart: failed to read the saved settings, using the defaults', err);
+    }
+    this.settings = normalizeSettings(saved);
 
     try {
       this.engine = createEngine(decodeBase64(wasmBase64));

@@ -1,8 +1,9 @@
 name: CI
 
 # Builds the plugin and runs its tests. Pushing a tag equal to the manifest version
-# (for example `0.1.0`, no `v` prefix: Obsidian requires the tag to match manifest.json)
-# also publishes a GitHub release with main.js, manifest.json and styles.css.
+# (for example `0.1.1`, no `v` prefix: Obsidian requires the tag to match manifest.json)
+# also publishes a GitHub release with main.js, manifest.json and styles.css, and attests
+# the provenance of those assets.
 
 on:
   push:
@@ -19,24 +20,17 @@ concurrency:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  # The renderer is built from this declart commit. Bump it deliberately to take a newer renderer.
-  DECLART_REF: 41cb0fcd86f23eb440d3bd00f54a55583c183344
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     permissions:
-      contents: write # needed only to create the release on a tag push
+      contents: write # create the release on a tag push
+      id-token: write # sign the attestation
+      attestations: write # store the attestation
     steps:
       - uses: actions/checkout@v7
-
-      - name: Check out the renderer
-        uses: actions/checkout@v7
-        with:
-          repository: iyulab/declart
-          ref: ${{ env.DECLART_REF }}
-          path: declart
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -44,27 +38,17 @@ jobs:
           node-version: '24'
           cache: npm
 
-      - name: Install Rust stable + wasm32 target
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: wasm32-unknown-unknown
-
-      - name: Install wasm-pack
-        run: curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
-
       - name: Install dependencies
         run: npm ci
-
-      - name: Build the renderer (WebAssembly)
-        run: npm run build:wasm
-        env:
-          DECLART_CRATE: ${{ github.workspace }}/declart/crates/declart-wasm
 
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Test (also bundles main.js)
+      - name: Test
         run: npm test
+
+      - name: Build
+        run: npm run build
 
       - name: Check that the tag matches the manifest version
         if: startsWith(github.ref, 'refs/tags/')
@@ -75,6 +59,15 @@ jobs:
             echo "tag=$GITHUB_REF_NAME manifest=$manifest package=$pkg: they must be identical" >&2
             exit 1
           fi
+
+      - name: Attest the release assets
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: actions/attest@v4
+        with:
+          subject-path: |
+            main.js
+            manifest.json
+            styles.css
 
       - name: Create the release
         if: startsWith(github.ref, 'refs/tags/')

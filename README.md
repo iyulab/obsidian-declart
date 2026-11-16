@@ -22,7 +22,7 @@ error message inside the block; the rest of the note is unaffected.
 
 ## Install (manual)
 
-1. Build the plugin (see below) or take `main.js`, `manifest.json` and `styles.css` from a build.
+1. Build the plugin (see below) or take `main.js`, `manifest.json` and `styles.css` from a release.
 2. Copy the three files to `<your vault>/.obsidian/plugins/declart/`.
 3. In Obsidian, open **Settings → Community plugins** and enable **Declart**.
 
@@ -39,24 +39,22 @@ tested on mobile yet.
 
 ## Build
 
-Requires Node.js 22.18 or later, a Rust toolchain with the `wasm32-unknown-unknown` target, and
-[`wasm-pack`](https://rustwasm.github.io/wasm-pack/).
-
-The renderer is the `declart-wasm` crate of [declart](https://github.com/iyulab/declart). Check it out
-and point `DECLART_CRATE` at its `crates/declart-wasm` directory:
+Requires Node.js 22.18 or later.
 
 ```bash
-git clone https://github.com/iyulab/declart ../declart
-export DECLART_CRATE=../declart/crates/declart-wasm
-
 npm ci
-npm run build   # wasm-pack build, then bundle main.js
+npm run build   # copies the renderer into src/wasm/, then bundles main.js
 npm run typecheck
 npm test
 ```
 
-`npm run build:wasm` rebuilds only the WebAssembly module (into `src/wasm/`). Releases are built
-by CI from a pinned declart commit (see `.github/workflows/ci.yml`).
+The renderer is the WebAssembly build published as
+[`@iyulab/declart-web`](https://www.npmjs.com/package/@iyulab/declart-web) (source:
+[declart](https://github.com/iyulab/declart)). It is pinned to an exact version in `package.json`;
+`copy-wasm.js` copies it into `src/wasm/` and `esbuild.js` inlines it into `main.js`. To take a newer
+renderer, bump that dependency.
+
+Release assets are built by CI and carry GitHub artifact attestations.
 
 ## Privacy
 

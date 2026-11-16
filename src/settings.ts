@@ -1,15 +1,13 @@
-import { type App, PluginSettingTab, Setting } from 'obsidian';
+import {
+  type App,
+  PluginSettingTab,
+  Setting,
+  type SettingDefinitionItem,
+} from 'obsidian';
 import type DeclartPlugin from './main.ts';
 import { sanitizeWidth } from './render.ts';
 
-export interface DeclartSettings {
-  /** "auto" follows Obsidian's light/dark mode; otherwise a built-in theme name. */
-  theme: string;
-  /** Canvas width in pixels; unset means automatic. */
-  width?: number;
-}
-
-export const DEFAULT_SETTINGS: DeclartSettings = { theme: 'auto' };
+const FALLBACK_THEMES = ['default', 'dark'];
 
 export class DeclartSettingTab extends PluginSettingTab {
   private readonly plugin: DeclartPlugin;
@@ -19,6 +17,48 @@ export class DeclartSettingTab extends PluginSettingTab {
     this.plugin = plugin;
   }
 
+  private themes(): string[] {
+    return this.plugin.engine?.themes() ?? FALLBACK_THEMES;
+  }
+
+  private async setWidth(value: string): Promise<void> {
+    this.plugin.settings.width = sanitizeWidth(value.trim() === '' ? undefined : Number(value));
+    await this.plugin.saveSettings();
+  }
+
+  // Obsidian 1.13 and later render the tab from these definitions (and index them for settings search).
+  getSettingDefinitions(): SettingDefinitionItem[] {
+    const options: Record<string, string> = { auto: 'Auto' };
+    for (const theme of this.themes()) options[theme] = theme;
+    return [
+      {
+        name: 'Theme',
+        desc: "Auto follows Obsidian's light and dark mode.",
+        control: { type: 'dropdown', key: 'theme', options },
+      },
+      {
+        name: 'Width',
+        desc: 'Canvas width in pixels. Leave empty for automatic.',
+        control: { type: 'text', key: 'width', placeholder: 'auto' },
+      },
+    ];
+  }
+
+  getControlValue(key: string): unknown {
+    if (key === 'width') return this.plugin.settings.width ? String(this.plugin.settings.width) : '';
+    return this.plugin.settings.theme;
+  }
+
+  async setControlValue(key: string, value: unknown): Promise<void> {
+    if (key === 'width') {
+      await this.setWidth(typeof value === 'string' ? value : '');
+    } else if (typeof value === 'string') {
+      this.plugin.settings.theme = value;
+      await this.plugin.saveSettings();
+    }
+  }
+
+  // Fallback for Obsidian versions older than 1.13, which do not call getSettingDefinitions().
   display(): void {
     const { containerEl } = this;
     containerEl.empty();
@@ -28,9 +68,7 @@ export class DeclartSettingTab extends PluginSettingTab {
       .setDesc("Auto follows Obsidian's light and dark mode.")
       .addDropdown((dd) => {
         dd.addOption('auto', 'Auto');
-        for (const theme of this.plugin.engine?.themes() ?? ['default', 'dark']) {
-          dd.addOption(theme, theme);
-        }
+        for (const theme of this.themes()) dd.addOption(theme, theme);
         dd.setValue(this.plugin.settings.theme).onChange(async (value) => {
           this.plugin.settings.theme = value;
           await this.plugin.saveSettings();
@@ -44,10 +82,7 @@ export class DeclartSettingTab extends PluginSettingTab {
         text
           .setPlaceholder('auto')
           .setValue(this.plugin.settings.width ? String(this.plugin.settings.width) : '')
-          .onChange(async (value) => {
-            this.plugin.settings.width = sanitizeWidth(value.trim() === '' ? undefined : Number(value));
-            await this.plugin.saveSettings();
-          }),
+          .onChange((value) => this.setWidth(value)),
       );
   }
 }
