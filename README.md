@@ -1,21 +1,50 @@
 # Declart for Obsidian
 
-Renders `declart` code blocks as SVG diagrams in Obsidian, the way Mermaid blocks render.
-In Live Preview a block shows the diagram by default; use the `</>` ("Edit this block") button
-to edit the declaration, and move the cursor out to see the diagram again.
+[![Release](https://img.shields.io/github/v/release/iyulab/obsidian-declart)](https://github.com/iyulab/obsidian-declart/releases/latest)
+[![CI](https://github.com/iyulab/obsidian-declart/actions/workflows/ci.yml/badge.svg)](https://github.com/iyulab/obsidian-declart/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+> Prose diagrams in your notes. Write what to show in a `declart` code block — the plugin draws it.
+
+![A note in Obsidian: a declart code block rendered as a four-stage pipeline diagram, with success and warning markers](https://raw.githubusercontent.com/iyulab/obsidian-declart/main/assets/obsidian-preview.png)
+
+[Declart](https://github.com/iyulab/declart) is a declarative diagram language for written content. A
+diagram is data — kinds, labels, a little meaning — and the engine decides layout, typography and
+color. This plugin renders `declart` code blocks as SVG diagrams in Obsidian, the way Mermaid blocks
+render. No colors, coordinates or fonts to manage, and the source stays plain text in your vault.
 
 ````markdown
 ```declart
-kind = "tier"
-title = "Maslow"
+kind = "flow"
+title = "Release Pipeline"
 
 [[items]]
-label = "Self-actualization"
+label = "Build"
+status = "success"
 
 [[items]]
-label = "Esteem"
+label = "Test"
+status = "warning"
+
+[[items]]
+label = "Deploy"
+emphasis = "primary"
+
+[[items]]
+label = "Monitor"
 ```
 ````
+
+In Live Preview a block shows the diagram by default; use the `</>` ("Edit this block") button
+to edit the declaration, and move the cursor out to see the diagram again.
+
+## Diagram kinds
+
+Nine kinds, each with semantic views: `flow` (process, cycle, funnel, swimlane), `tier` (pyramid,
+concentric), `hierarchy` (org chart, fishbone, mind map), `timeline`, `matrix`, `hub_spoke`, `venn`,
+`comparison` and `state`. See the [documentation and spec](https://iyulab.github.io/declart/) for each
+kind's fields, or try declarations in the
+[live playground](https://iyulab.github.io/declart/playground/index.html).
 
 TOML and JSON declarations are both supported. A declaration that fails to parse is shown as an
 error message inside the block; the rest of the note is unaffected.
