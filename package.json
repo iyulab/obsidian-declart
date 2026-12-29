@@ -13,7 +13,7 @@
     "test": "node --test test/*.test.ts"
   },
   "devDependencies": {
-    "@iyulab/declart-web": "0.22.0",
+    "@iyulab/declart-web": "0.28.0",
     "@types/node": "^20.0.0",
     "esbuild": "^0.28.0",
     "obsidian": "^1.14.4",

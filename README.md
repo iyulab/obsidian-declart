@@ -40,9 +40,9 @@ to edit the declaration, and move the cursor out to see the diagram again.
 
 ## Diagram kinds
 
-Nine kinds, each with semantic views: `flow` (process, cycle, funnel, swimlane), `tier` (pyramid,
-concentric), `hierarchy` (org chart, fishbone, mind map), `timeline`, `matrix`, `hub_spoke`, `venn`,
-`comparison` and `state`. See the [documentation and spec](https://iyulab.github.io/declart/) for each
+Twelve kinds, most with semantic views: `flow` (process, cycle, funnel, swimlane), `tier` (pyramid,
+concentric), `hierarchy` (org chart, fishbone, mind map, decision), `timeline`, `matrix`,
+`hub_spoke`, `venn`, `comparison`, `state`, `system`, `stack` and `fields`. See the [documentation and spec](https://iyulab.github.io/declart/) for each
 kind's fields, or try declarations in the
 [live playground](https://iyulab.github.io/declart/playground/index.html).
 
